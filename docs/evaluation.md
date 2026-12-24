@@ -75,7 +75,7 @@ Timers are where learning idle times pays most: a fixed 10-minute keep-alive mis
 
 ## Where the hybrid policy's memory goes
 
-While an application's histogram holds fewer than ten idle times, the hybrid policy keeps it for the histogram's four-hour range. Shortening that fallback to an hour or ten minutes saves only 4% to 5% of the memory and costs 1 to 3 points at the third quartile, so the fallback is not what makes rare applications expensive. What remains is the forecast for gaps longer than four hours: an application called every ten hours is kept loaded for three of them, from 85% to 115% of its forecast gap.
+While an application's histogram holds fewer than ten idle times, the hybrid policy keeps it for the histogram's four-hour range. Shortening that fallback to an hour or ten minutes saves only 4% to 5% of the memory and costs one to three and a half points at the third quartile, so the fallback is not what makes rare applications expensive. What remains is the forecast for gaps longer than four hours: an application called every ten hours is kept loaded for three of them, from 85% to 115% of its forecast gap.
 
 What the tuned policy picked at λ = 1:
 
