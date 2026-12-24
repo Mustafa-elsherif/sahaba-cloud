@@ -1,0 +1,74 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+env:
+  SAHABA_SIM: ${{ github.workspace }}/sahaba-sim
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: make
+      - run: pip install ".[dev]"
+      - run: ruff check . && ruff format --check .
+      - run: pytest -q
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: The simulator under AddressSanitizer and UndefinedBehaviorSanitizer
+        run: |
+          make sanitize
+          pip install ".[dev]"
+          pytest -q tests/test_parity.py tests/test_cli.py
+        env:
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: make && pip install .
+      - name: Fetch the pinned trace, prepare it and replay every policy
+        run: |
+          cp docs/results.json /tmp/recorded.json
+          sahaba fetch && sahaba prepare && python scripts/experiment.py
+      - name: The results match the recorded ones
+        run: |
+          python - <<'PY'
+          import json
+          a, b = (json.load(open(p)) for p in ("/tmp/recorded.json", "docs/results.json"))
+          a.pop("seconds"); b.pop("seconds")
+          assert a == b, "results changed"
+          print("results unchanged")
+          PY
