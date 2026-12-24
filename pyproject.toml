@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sahaba"
+version = "0.1.0"
+description = "Keep-alive policies for serverless functions, replayed over 14 days of Azure Functions traffic"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Mustafa ElSherif" }]
+requires-python = ">=3.11"
+keywords = ["serverless", "cold start", "faas", "keep-alive", "azure functions", "cloud"]
+classifiers = ["Programming Language :: Python :: 3", "Programming Language :: C", "Topic :: System :: Distributed Computing"]
+dependencies = ["numpy>=1.26", "duckdb>=1.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.urls]
+Homepage = "https://mustafa-elsherif.github.io/sahaba-cloud/"
+Source = "https://github.com/Mustafa-elsherif/sahaba-cloud"
+
+[project.scripts]
+sahaba = "sahaba.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sahaba"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101", "E501"]
