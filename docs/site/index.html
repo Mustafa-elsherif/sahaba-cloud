@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Sahaba · when should a serverless function sleep?</title>
+<meta name="description" content="Keep-alive policies for serverless functions, replayed over 14 days of Azure Functions traffic.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<header class="sky">
+  <img class="sky-photo" src="photos/mansoura-sky.webp" alt="An overcast spring sky over Mansoura, Egypt, the corner of a balcony at the edge" width="960" height="539">
+  <div class="sky-text">
+    <p class="kicker"><span lang="ar" dir="rtl">سَحابة</span> · Sahaba</p>
+    <h1>When should a serverless function go to sleep?</h1>
+    <p class="lede">Every function in a cloud either waits in memory, costing money, or is shut down and pays a cold start when the next call comes. This page replays <b id="h-apps">…</b> Azure applications, two weeks of real traffic, under three ways of deciding.</p>
+  </div>
+</header>
+
+<main>
+  <section class="register" aria-labelledby="r-title">
+    <h2 id="r-title">Observation register, second week</h2>
+    <p class="note">Cloud cover is drawn the way weather observers record it, in eighths of a circle. Here the circle is the cold-start share of the application at the third quartile: a quarter of all applications are worse.</p>
+    <ol id="register" class="rows"></ol>
+  </section>
+
+  <section aria-labelledby="f-title">
+    <h2 id="f-title">Memory against cold starts</h2>
+    <p class="note">Each point is one setting. Left is less wasted memory, relative to keeping each app ten minutes; down is fewer cold starts at the third quartile. The paper's policy and the tuned one sit below every fixed keep-alive.</p>
+    <figure class="chart">
+      <svg id="frontier" viewBox="0 0 640 380" role="img" aria-labelledby="f-desc"><desc id="f-desc">Third-quartile cold share against relative wasted memory for fixed, hybrid and tuned policies.</desc></svg>
+      <figcaption class="legend"><span class="k fixed">fixed keep-alive, 1 to 240 minutes</span><span class="k hybrid">hybrid histogram</span><span class="k tuned">tuned per app, λ from 0.01 to 10</span></figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="w-title">
+    <h2 id="w-title">Watch one application</h2>
+    <p class="note">Six hours of a made-up application, replayed in this page with the same rules as the simulator. Shaded is loaded; a dark tick is a call that found it warm, a <span class="cold-word">blue drop</span> a cold start.</p>
+    <div class="controls">
+      <label>Calls <select id="pattern">
+        <option value="timer">a timer every 30 minutes</option>
+        <option value="busy">busy afternoons</option>
+        <option value="rare">a few calls a day</option>
+      </select></label>
+      <label>Policy <select id="policy">
+        <option value="fixed10">fixed, 10 minutes</option>
+        <option value="fixed60">fixed, 60 minutes</option>
+        <option value="hybrid">hybrid histogram</option>
+      </select></label>
+    </div>
+    <figure class="chart">
+      <svg id="strip" viewBox="0 0 640 120" role="img" aria-labelledby="s-desc"><desc id="s-desc">Six hours of one application's calls and loaded time under the chosen policy.</desc></svg>
+      <figcaption id="strip-sum" class="sum" aria-live="polite"></figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="g-title">
+    <h2 id="g-title">Where learning pays</h2>
+    <p class="note">Third-quartile cold share within each group, and memory relative to a ten-minute keep-alive in the same group.</p>
+    <div class="table-wrap"><table id="groups">
+      <thead><tr><th scope="col">Group</th><th scope="col">Apps</th><th scope="col">Fixed 10</th><th scope="col">Hybrid</th><th scope="col">Tuned λ=1</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="note">Timers gain most: a fixed keep-alive misses nearly every half-hourly call, the histogram wakes the app a minute or two early. Apps called less than once an hour are where the hybrid policy spends its memory, holding them four hours while it learns.</p>
+  </section>
+
+  <section aria-labelledby="c-title">
+    <h2 id="c-title">Every application, sorted</h2>
+    <p class="note">Cold-start share of each application from best to worst. The flat stretch on the right is the applications cold on every call.</p>
+    <figure class="chart">
+      <svg id="cdf" viewBox="0 0 640 300" role="img" aria-labelledby="c-desc"><desc id="c-desc">Per-application cold-start share at each percentile for four policies.</desc></svg>
+      <figcaption id="cdf-legend" class="legend"></figcaption>
+    </figure>
+  </section>
+
+  <section class="method" aria-labelledby="m-title">
+    <h2 id="m-title">How it was measured</h2>
+    <p>Azure Functions' public trace of July 2019 counts the calls of every function in every minute for 14 days. Functions are summed into their application, which is loaded and unloaded as a whole. A C simulator replays each application minute by minute; the first week warms the policies up and only the second is scored. A Python copy of the rules checks the C code application by application.</p>
+    <p>The hybrid policy is Shahrad and colleagues' (USENIX ATC 2020): it learns each application's idle times, unloads it after a call and loads it back just before the next one is likely. The tuned policy, this project's addition, lets each application pick among fourteen settings by what worked for it in the first week.</p>
+    <p><a href="https://github.com/Mustafa-elsherif/sahaba-cloud">Code, data and the full evaluation</a></p>
+  </section>
+</main>
+
+<footer>
+  <p>Photograph: overcast sky over Mansoura by Aimty17, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, via Wikimedia Commons. Trace: Microsoft Azure, CC BY 4.0. Type: El Messiri, Bricolage Grotesque and DM Mono, SIL Open Font License. Code MIT, Mustafa ElSherif.</p>
+</footer>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
