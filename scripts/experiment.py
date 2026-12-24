@@ -21,7 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXED = [1, 2, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240]
 HYBRID = {"5/99 (the paper's)": ["5", "99", "2", "10"], "1/99": ["1", "99", "2", "10"],
           "5/99.9": ["5", "99.9", "2", "10"], "10/90": ["10", "90", "2", "10"],
-          "no pre-warming": ["0", "99", "2", "10"]}  # fmt: skip
+          "no pre-warming": ["0", "99", "2", "10"],
+          "5/99, 10-minute fallback": ["5", "99", "2", "10", "10"],
+          "5/99, 60-minute fallback": ["5", "99", "2", "10", "60"]}  # fmt: skip
 LAMBDAS = [0.01, 0.03, 0.1, 0.3, 1, 3, 10]
 CANDIDATES = ["fixed 1", "fixed 5", "fixed 10", "fixed 20", "fixed 60", "fixed 120", "fixed 240",
               "hybrid 5/99", "hybrid 1/99", "hybrid 5/95", "hybrid 10/90", "hybrid 25/75",
