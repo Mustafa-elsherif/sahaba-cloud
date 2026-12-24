@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use Sahaba, please cite it and the trace it replays."
+title: "Sahaba: keep-alive policies for serverless functions on Azure's 2019 trace"
+authors:
+  - family-names: ElSherif
+    given-names: Mustafa
+version: 0.1.0
+date-released: 2026-12-24
+license: MIT
+repository-code: "https://github.com/Mustafa-elsherif/sahaba-cloud"
+references:
+  - type: conference-paper
+    title: "Serverless in the Wild: Characterizing and Optimizing the Serverless Workload at a Large Cloud Provider"
+    authors:
+      - family-names: Shahrad
+        given-names: Mohammad
+      - family-names: Fonseca
+        given-names: Rodrigo
+      - family-names: Goiri
+        given-names: Íñigo
+      - family-names: Bianchini
+        given-names: Ricardo
+    collection-title: "2020 USENIX Annual Technical Conference"
+    year: 2020
