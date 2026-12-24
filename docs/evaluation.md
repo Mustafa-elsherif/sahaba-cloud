@@ -1,6 +1,6 @@
 # Evaluation
 
-Raw numbers: [`results.json`](results.json). Repeat them with `sahaba fetch && sahaba prepare && python scripts/experiment.py`, about two minutes after the half-hour preparation.
+Raw numbers: [`results.json`](results.json). Repeat them with `sahaba fetch && sahaba prepare && python scripts/experiment.py`, about two minutes; preparing the trace takes a few more.
 
 ## Data
 

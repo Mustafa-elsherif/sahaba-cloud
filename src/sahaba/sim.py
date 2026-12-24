@@ -51,4 +51,6 @@ def run(bin_path: Path, policy: list[str]) -> Result:
     def col(k: str) -> np.ndarray:
         return np.asarray([int(r[k]) for r in rows], dtype=np.int64)
 
-    return Result(col("invocations"), col("inv_minutes"), col("cold"), col("waste_minutes"), col("choice"))
+    return Result(
+        col("invocations"), col("inv_minutes"), col("cold"), col("waste_minutes"), col("choice")
+    )

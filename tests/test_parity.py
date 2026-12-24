@@ -47,7 +47,9 @@ POLICIES = [
 
 
 @pytest.mark.parametrize("seed", [1, 2])
-@pytest.mark.parametrize(("args", "policy"), POLICIES, ids=lambda x: " ".join(x) if isinstance(x, list) else "")
+@pytest.mark.parametrize(
+    ("args", "policy"), POLICIES, ids=lambda x: " ".join(x) if isinstance(x, list) else ""
+)
 def test_c_matches_python(sim, tmp_path, seed, args, policy):
     t = synthetic(seed)
     write_bin(t, tmp_path / "apps.bin")
@@ -56,5 +58,8 @@ def test_c_matches_python(sim, tmp_path, seed, args, policy):
         m, c = t.of(i)
         want = ref.replay(policy, m.tolist(), c.tolist())
         assert (got.invocations[i], got.inv_minutes[i], got.cold[i], got.waste[i]) == (
-            want["invocations"], want["inv_minutes"], want["cold"], want["waste"]
+            want["invocations"],
+            want["inv_minutes"],
+            want["cold"],
+            want["waste"],
         ), (i, args)
