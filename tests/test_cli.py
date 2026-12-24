@@ -28,7 +28,9 @@ def test_compare_lists_four_policies(data, capsys):
     assert all(p in out for p in cli.COMPARE)
 
 
-@pytest.mark.parametrize("policy", [["fixd", "10"], ["fixed"], ["hybrid", "5", "99"], ["tuned", "x"]])
+@pytest.mark.parametrize(
+    "policy", [["fixd", "10"], ["fixed"], ["hybrid", "5", "99"], ["tuned", "x"]]
+)
 def test_bad_policies_are_refused(data, capsys, policy):
     assert cli.main(["--data", str(data), "run", *policy]) == 2
     assert "sahaba:" in capsys.readouterr().err
