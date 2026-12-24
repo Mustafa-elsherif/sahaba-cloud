@@ -1,0 +1,3 @@
+- [ ] `ruff check . && ruff format --check . && pytest -q` pass
+- [ ] A policy change is made in both `csrc/sim.c` and `src/sahaba/reference.py`
+- [ ] New figures come from `python scripts/experiment.py`
