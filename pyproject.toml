@@ -12,7 +12,7 @@ authors = [{ name = "Mustafa ElSherif" }]
 requires-python = ">=3.11"
 keywords = ["serverless", "cold start", "faas", "keep-alive", "azure functions", "cloud"]
 classifiers = ["Programming Language :: Python :: 3", "Programming Language :: C", "Topic :: System :: Distributed Computing"]
-dependencies = ["numpy>=1.26", "duckdb>=1.1"]
+dependencies = ["numpy>=2.4.6", "duckdb>=1.1"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
