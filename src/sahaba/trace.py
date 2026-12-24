@@ -132,8 +132,11 @@ def prepare(csv: Path) -> Trace:
         v = votes.get(app)
         if not v:
             return TRIGGERS.index("others")
-        best = max(v, key=v.get)
-        return TRIGGERS.index(best) if best in TRIGGERS else TRIGGERS.index("others")
+        # Most invocations wins; ties go to the trigger listed first, whatever order rows came in.
+        known = {t if t in TRIGGERS else "others": 0 for t in v}
+        for t, n in v.items():
+            known[t if t in TRIGGERS else "others"] += n
+        return min(TRIGGERS.index(t) for t in known if known[t] == max(known.values()))
 
     return Trace(
         apps=np.asarray(apps),
