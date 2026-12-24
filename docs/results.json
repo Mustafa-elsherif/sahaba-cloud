@@ -184,6 +184,26 @@
    "wasted_gb_minutes": 9683178,
    "memory": 1.309
   },
+  "hybrid 5/99, 10-minute fallback": {
+   "apps": 22026,
+   "cold_p50": 0.5,
+   "cold_p75": 19.19,
+   "cold_p90": 57.14,
+   "always_cold": 6.08,
+   "cold_all": 0.0024,
+   "wasted_gb_minutes": 7782091,
+   "memory": 1.052
+  },
+  "hybrid 5/99, 60-minute fallback": {
+   "apps": 22026,
+   "cold_p50": 0.48,
+   "cold_p75": 16.67,
+   "cold_p90": 57.14,
+   "always_cold": 5.69,
+   "cold_all": 0.0023,
+   "wasted_gb_minutes": 7893410,
+   "memory": 1.067
+  },
   "tuned 0.01": {
    "apps": 22026,
    "cold_p50": 0.15,
@@ -837,5 +857,5 @@
   "hybrid 5/99.9": 269,
   "hybrid 0/99, any CV": 67
  },
- "seconds": 196
+ "seconds": 183
 }

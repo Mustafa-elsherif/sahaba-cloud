@@ -40,6 +40,8 @@ Cold share per application, second week:
 | hybrid 5/99.9 | 0.3% | 15.61% | 57.14% | 5.38% | 1.15× |
 | hybrid 10/90 | 1.56% | 18.75% | 57.14% | 5.43% | 0.91× |
 | hybrid no pre-warming | 0.25% | 15.58% | 57.14% | 5.38% | 1.31× |
+| hybrid 5/99, 10-minute fallback | 0.5% | 19.19% | 57.14% | 6.08% | 1.05× |
+| hybrid 5/99, 60-minute fallback | 0.48% | 16.67% | 57.14% | 5.69% | 1.07× |
 | tuned 0.01 | 0.15% | 15.79% | 57.14% | 5.35% | 1.27× |
 | tuned 0.03 | 0.17% | 15.91% | 57.14% | 5.35% | 1.20× |
 | tuned 0.1 | 0.27% | 16.0% | 57.14% | 5.35% | 1.10× |
@@ -70,6 +72,10 @@ Third-quartile cold share, and memory relative to fixed 10 within each group:
 | more often | 7,207 | 0.0% | 0.03% · 0.70× | 0.05% · 0.54× |
 
 Timers are where learning idle times pays most: a fixed 10-minute keep-alive misses nearly every call of an application called every half hour, while the histogram loads it a minute or two before each call, with less memory. The cost sits in the applications called less than once an hour: the hybrid policy keeps them for the four-hour range of its histogram while it has too few idle times to trust, at almost eight times the memory of a fixed keep-alive, and still leaves the third quartile cold on more than half its calls.
+
+## Where the hybrid policy's memory goes
+
+While an application's histogram holds fewer than ten idle times, the hybrid policy keeps it for the histogram's four-hour range. Shortening that fallback to an hour or ten minutes saves only 4% to 5% of the memory and costs 1 to 3 points at the third quartile, so the fallback is not what makes rare applications expensive. What remains is the forecast for gaps longer than four hours: an application called every ten hours is kept loaded for three of them, from 85% to 115% of its forecast gap.
 
 What the tuned policy picked at λ = 1:
 
