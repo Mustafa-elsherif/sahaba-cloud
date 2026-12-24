@@ -1,0 +1,7 @@
+.git
+data
+_site
+**/__pycache__
+.venv
+docs
+sahaba-sim
