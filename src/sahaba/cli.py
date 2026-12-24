@@ -5,7 +5,7 @@
     sahaba run hybrid 5 99 2 10      # score one policy over the second week
     sahaba compare                   # fixed 10, fixed 60, hybrid and tuned side by side
 
-Policies: `fixed K` keeps an app loaded K minutes after each call; `hybrid HEAD TAIL CV MIN`
+Policies: `fixed K` keeps an app loaded K minutes after each call; `hybrid HEAD TAIL CV MIN [FALLBACK]`
 learns each app's idle times (Shahrad et al., ATC 2020); `tuned LAMBDA` picks, per app, the
 candidate that did best over the first week, trading cold starts against LAMBDA times memory.
 """
@@ -26,9 +26,11 @@ COMPARE = {"fixed 10": ["fixed", "10"], "fixed 60": ["fixed", "60"],
 
 
 def check_policy(args: list[str]) -> list[str]:
-    shapes = {"fixed": 1, "hybrid": 4, "tuned": 1}
-    if not args or args[0] not in shapes or len(args) != shapes[args[0]] + 1:
-        raise ValueError("policy is `fixed K`, `hybrid HEAD TAIL CV MIN` or `tuned LAMBDA`")
+    shapes = {"fixed": (1,), "hybrid": (4, 5), "tuned": (1,)}
+    if not args or args[0] not in shapes or len(args) - 1 not in shapes[args[0]]:
+        raise ValueError(
+            "policy is `fixed K`, `hybrid HEAD TAIL CV MIN [FALLBACK]` or `tuned LAMBDA`"
+        )
     for a in args[1:]:
         float(a)  # raises ValueError on anything else
     return args

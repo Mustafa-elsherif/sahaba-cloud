@@ -1,7 +1,7 @@
 /* sahaba-sim: replay per-app invocation minutes under a keep-alive policy.
  *
  *   sahaba-sim APPS.bin OUT.csv fixed K
- *   sahaba-sim APPS.bin OUT.csv hybrid HEAD TAIL CV MIN_SAMPLES
+ *   sahaba-sim APPS.bin OUT.csv hybrid HEAD TAIL CV MIN_SAMPLES [FALLBACK]
  *   sahaba-sim APPS.bin OUT.csv tuned LAMBDA
  *
  * APPS.bin: int64 n, int64 total, int64 offsets[n+1], int32 minutes[total], int32 counts[total],
@@ -18,7 +18,7 @@
  *   loaded again HEAD percentile minus 10% later, and kept until the TAIL percentile plus 10%.
  *   If most idle times are longer than 240 minutes, the next idle time is forecast as the mean
  *   of the last four long ones, and the app is loaded from 85% to 115% of it. Otherwise it is
- *   kept loaded for the histogram's range, 240 minutes.
+ *   kept loaded for FALLBACK minutes, by default the histogram's range, 240.
  * tuned: for each app, every candidate below is replayed over the first week, and the one with
  *   the lowest share of cold invocations plus LAMBDA times its average wasted GB is used in the
  *   second.
@@ -39,6 +39,7 @@ typedef struct {
     int keep;      /* fixed */
     double head, tail, cv;
     int min_samples;
+    int fallback; /* hybrid: minutes kept while the histogram is not trusted */
 } Policy;
 
 typedef struct {
@@ -120,7 +121,7 @@ static void window(const Policy *p, Hist *h, int t, int *from, int *to) {
         return;
     }
     *from = t + 1;
-    *to = t + BINS;
+    *to = t + p->fallback;
 }
 
 /* Replay one app between minutes [lo, hi), scoring only minutes >= score_from. */
@@ -160,10 +161,10 @@ static Score replay(const Policy *p, const int32_t *m, const int32_t *c, int64_t
 }
 
 static const Policy CANDIDATES[] = {
-    {0, 1, 0, 0, 0, 0},     {0, 5, 0, 0, 0, 0},       {0, 10, 0, 0, 0, 0},      {0, 20, 0, 0, 0, 0},
-    {0, 60, 0, 0, 0, 0},    {0, 120, 0, 0, 0, 0},     {0, 240, 0, 0, 0, 0},     {1, 0, 5, 99, 2, 10},
-    {1, 0, 1, 99, 2, 10},   {1, 0, 5, 95, 2, 10},     {1, 0, 10, 90, 2, 10},    {1, 0, 25, 75, 2, 10},
-    {1, 0, 5, 99.9, 2, 10}, {1, 0, 0, 99, 0, 10},
+    {0, 1, 0, 0, 0, 0, 0},     {0, 5, 0, 0, 0, 0, 0},       {0, 10, 0, 0, 0, 0, 0},      {0, 20, 0, 0, 0, 0, 0},
+    {0, 60, 0, 0, 0, 0, 0},    {0, 120, 0, 0, 0, 0, 0},     {0, 240, 0, 0, 0, 0, 0},     {1, 0, 5, 99, 2, 10, BINS},
+    {1, 0, 1, 99, 2, 10, BINS},   {1, 0, 5, 95, 2, 10, BINS},     {1, 0, 10, 90, 2, 10, BINS},    {1, 0, 25, 75, 2, 10, BINS},
+    {1, 0, 5, 99.9, 2, 10, BINS}, {1, 0, 0, 99, 0, 10, BINS},
 };
 #define NCAND (int)(sizeof CANDIDATES / sizeof CANDIDATES[0])
 #define DEFAULT_CHOICE 7 /* hybrid 5 99 */
@@ -196,12 +197,14 @@ int main(int argc, char **argv) {
         p.kind = 0;
         p.keep = atoi(argv[4]);
         if (p.keep < 0 || p.keep > END) return fprintf(stderr, "sahaba-sim: bad K\n"), 2;
-    } else if (!strcmp(argv[3], "hybrid") && argc == 8) {
+    } else if (!strcmp(argv[3], "hybrid") && (argc == 8 || argc == 9)) {
         p.kind = 1;
         p.head = atof(argv[4]);
         p.tail = atof(argv[5]);
         p.cv = atof(argv[6]);
         p.min_samples = atoi(argv[7]);
+        p.fallback = argc == 9 ? atoi(argv[8]) : BINS;
+        if (p.fallback < 0 || p.fallback > BINS) return fprintf(stderr, "sahaba-sim: bad fallback\n"), 2;
         if (!(p.head >= 0 && p.head <= p.tail && p.tail <= 100)) return fprintf(stderr, "sahaba-sim: bad percentiles\n"), 2;
     } else if (!strcmp(argv[3], "tuned") && argc == 5) {
         tuned = 1;

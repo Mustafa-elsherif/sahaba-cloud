@@ -22,6 +22,7 @@ class Hybrid:
     tail: float = 99
     cv: float = 2
     min_samples: int = 10
+    fallback: int = BINS
 
 
 @dataclass
@@ -71,7 +72,7 @@ def window(p: Fixed | Hybrid, h: Hist, t: int) -> tuple[int, int]:
         head = h.rank(math.ceil(max(p.head / 100 * inb, 1)))
         tail = h.rank(math.ceil(p.tail / 100 * inb))
         return t + max(math.floor(head * 0.9), 1), t + math.ceil(tail * 1.1)
-    return t + 1, t + BINS
+    return t + 1, t + p.fallback
 
 
 def replay(p: Fixed | Hybrid, minutes, counts, lo=0, hi=END, score_from=EVAL_FROM) -> dict:
