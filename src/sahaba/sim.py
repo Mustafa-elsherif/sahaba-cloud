@@ -44,7 +44,10 @@ class Result:
 def run(bin_path: Path, policy: list[str]) -> Result:
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "out.csv"
-        subprocess.run([binary(), str(bin_path), str(out), *policy], check=True)  # noqa: S603 - our own binary
+        command = [binary(), str(bin_path), str(out), *policy]
+        done = subprocess.run(command, capture_output=True, text=True)  # noqa: S603 - our own binary
+        if done.returncode != 0:
+            raise RuntimeError(done.stderr.strip() or f"sahaba-sim exited with {done.returncode}")
         with out.open() as f:
             rows = list(csv.DictReader(f))
 
