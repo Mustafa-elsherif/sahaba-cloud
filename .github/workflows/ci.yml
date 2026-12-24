@@ -72,3 +72,16 @@ jobs:
           assert a == b, "results changed"
           print("results unchanged")
           PY
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The image fetches the trace and compares the policies
+        run: |
+          docker build -t sahaba .
+          docker run --rm --entrypoint sh sahaba -c 'sahaba fetch >/dev/null && sahaba prepare && sahaba compare' | tee out.txt
+          grep -q "hybrid 5/99" out.txt
