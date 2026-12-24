@@ -65,7 +65,7 @@ def fetch(folder: Path) -> Path:
     archive = folder / "azurefunctions-dataset2019.tar.xz"
     if not archive.exists() or sha256(archive) != SHA256:
         part = archive.with_suffix(".part")
-        with urllib.request.urlopen(URL, timeout=120) as r, part.open("wb") as f:  # noqa: S310 - fixed https URL
+        with urllib.request.urlopen(URL, timeout=120) as r, part.open("wb") as f:
             while block := r.read(1 << 20):
                 f.write(block)
         if (got := sha256(part)) != SHA256:
@@ -76,9 +76,15 @@ def fetch(folder: Path) -> Path:
     out.mkdir(exist_ok=True)
     with tarfile.open(archive, "r:xz") as tar:
         for member in tar.getmembers():
-            name = Path(member.name).name
-            # Only plain files at the top of the archive, by their base name: no paths, no links.
-            if not member.isfile() or "/" in member.name.strip("./") or not name.endswith(".csv"):
+            name = member.name.removeprefix("./")
+            # Only plain files at the top of the archive: no folders, no parent paths, no links.
+            if (
+                not member.isfile()
+                or "/" in name
+                or "\\" in name
+                or name.startswith("..")
+                or not name.endswith(".csv")
+            ):
                 continue
             if not (out / name).exists():
                 src = tar.extractfile(member)
