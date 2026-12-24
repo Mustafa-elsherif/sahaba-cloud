@@ -15,7 +15,7 @@ classifiers = ["Programming Language :: Python :: 3", "Programming Language :: C
 dependencies = ["numpy>=1.26", "duckdb>=1.1"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.6"]
+dev = ["pytest>=9.2.0", "ruff>=0.6"]
 
 [project.urls]
 Homepage = "https://mustafa-elsherif.github.io/sahaba-cloud/"
