@@ -16,6 +16,8 @@ A serverless platform has to decide, for every application, when to shut it down
 
 Cold-start share per application over the second week, and memory wasted relative to a fixed ten-minute keep-alive:
 
+![Fewer cold starts, for less memory. Cold starts for the worst quarter of apps, and memory against a ten-minute keep-alive.](docs/diagrams/results.webp)
+
 | Policy | Median app | 3rd quartile | Cold on every call | Memory |
 |---|---|---|---|---|
 | Fixed, 10 minutes | 6.2% | 50.0% | 16.2% of apps | 1.00× |
@@ -53,6 +55,8 @@ Or in a container: `docker build -t sahaba . && docker run --rm --entrypoint sh 
 `python scripts/experiment.py` repeats every number in [`docs/results.json`](docs/results.json); CI does so on each push and fails if any changes.
 
 ## How it works
+
+![How it works. Azure’s trace: 24,274 apps and 12.5 billion calls in two weeks. First week: How long is each app usually idle?. Three policies: Fixed, histogram, and tuned for each app. Second week: Replayed minute by minute in C. Two costs: Cold starts, and memory that waits.](docs/diagrams/how-it-works.webp)
 
 - [`trace.py`](src/sahaba/trace.py) downloads the trace, checks its digest, and with DuckDB sums each application's functions into its busy minutes.
 - [`sim.c`](csrc/sim.c) replays every application minute by minute. Idle-time histograms live in Fenwick trees, so a policy over all 24,274 applications takes one to three seconds.
